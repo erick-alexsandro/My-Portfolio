@@ -104,4 +104,6 @@ export const site = {
 export const socials: SocialLink[] = [
   { label: "GitHub", href: "https://github.com/erick-alexsandro" },
   { label: "LinkedIn", href: "https://linkedin.com/in/erick-alexsandro" },
+  { label: "Currículo", href: "https://drive.google.com/file/d/1RcVE1W6H4Yw-so-7luEIAgq9o9HVWLEX/view?usp=sharing"},
+  { label: "Resume", href: "https://drive.google.com/file/d/1WuUuZBHb3Fo64dBeBziugrzJ-9U_3VXs/view?usp=sharing"},
 ];
