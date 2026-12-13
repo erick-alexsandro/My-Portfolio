@@ -16,11 +16,7 @@ export const site = {
     { label: "Contact", href: "#contact" },
   ],
   about: [
-<<<<<<< Updated upstream
-    "Computer Science student with a strong passion for technology, innovation, and software development. Hands-on experience in full-stack development using C#, .NET, ASP.NET, JavaScript, Node.js, Next.js, React.js, and Vue.js, along with working knowledge of Java, object-oriented programming, and data structures and algorithms. ",
-=======
     "Computer Science student at the Centro Universitário Una with a strong passion for technology and programming. I have experience in web development, fullstack, and cybersecurity, and I am always eager to learn new skills and technologies. Currently focusing on LLMs and generative AI.",
->>>>>>> Stashed changes
     "I am a highly motivated and dedicated individual with a strong work ethic and a desire to make a positive impact in the tech industry. I am always looking for new challenges and opportunities to grow as a developer and contribute to meaningful projects.",
   ],
   skills: [
@@ -34,10 +30,6 @@ export const site = {
     "Claude Code",
     "PostgreSQL",
     "Tailwind CSS",
-<<<<<<< Updated upstream
-    "Claude Code",
-=======
->>>>>>> Stashed changes
     "SQL",
     "Git",
     "NOSQL",
