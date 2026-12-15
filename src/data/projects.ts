@@ -7,10 +7,10 @@ export const projects: Project[] = [
     year: 2025,
     category: "Web app",
     summary:
-      "A web application that helps you discover new artists similar to your favorites using the Last.fm API and Spotify API..",
+      "A web application that helps you discover new artists similar to your favorites using the MusicBrainz/ListenBrainz Datahost, Wikipedia API and Spotify API..",
     description:
-      "This project was made by Erick Alexsandro with the purpose of learning more about and how to use the Last.fm API and Spotify API. It was made using Vue 3, Vue Router and Vite.",
-    stack: ["Vue 3", "Vue Router", "Vite", "Last.fm API", "Spotify API"],
+      "This project was created by Erick Alexsandro with the purpose of learning more about how to use the Last.fm and Spotify APIs. However, since the Last.fm API now requires a Pro subscription, I decided to switch to the MusicBrainz/ListenBrainz database, using the Spotify API for images and links and the Wikipedia API for descriptions. The project was originally built with Vue 3, Vue Router, and Vite before I migrated it to Next.js.",
+    stack: ["Next.js", "React", "MusicBrainz", "ListenBrainz", "Wikipedia API", "Spotify API"],
     image: "/images/similartists.gif",
     href: "https://similartists.netlify.app/",
     repo: "https://github.com/erick-alexsandro/Similartists",
