@@ -2,26 +2,49 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
 import { site } from "@/data/site";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/types";
+import { LocaleSwitcher } from "./locale-switcher";
 
-export function Navbar() {
-  const [visible, setVisible] = useState(false);
+type Props = {
+  locale: Locale;
+  dict: Dictionary["nav"];
+  forceVisible?: boolean;
+};
+
+export function Navbar({ locale, dict, forceVisible = false }: Props) {
+  const [scrolled, setScrolled] = useState(false);
+  const visible = forceVisible || scrolled;
 
   useEffect(() => {
+    if (forceVisible) return;
     const onScroll = () => {
-      setVisible(window.scrollY > window.innerHeight / 2);
+      setScrolled(window.scrollY > window.innerHeight / 2);
     };
     onScroll();
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [forceVisible]);
 
-  const scrollTo = (href: string) => {
-    const id = href.replace("#", "");
+  const navItems = [
+    { label: dict.items.projects, href: site.navHrefs.projects },
+    { label: dict.items.about, href: site.navHrefs.about },
+    { label: dict.items.experience, href: site.navHrefs.experience },
+    { label: dict.items.education, href: site.navHrefs.education },
+    { label: dict.items.contact, href: site.navHrefs.contact },
+  ];
+
+  const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const lenis = (window as typeof window & { __lenis?: any }).__lenis;
+    const lenis = (
+      window as typeof window & {
+        __lenis?: {
+          scrollTo: (el: HTMLElement, opts: { offset: number }) => void;
+        };
+      }
+    ).__lenis;
     if (lenis) {
       lenis.scrollTo(el, { offset: -80 });
     } else {
@@ -30,35 +53,60 @@ export function Navbar() {
   };
 
   return (
-    <nav
-      className={`hidden min-[860px]:block fixed z-50 top-5 left-1/2 -translate-x-1/2 w-full max-w-[calc(100%-1rem)] md:max-w-4xl transition-all duration-300 ${
-        visible
-          ? "opacity-100 translate-y-0 pointer-events-auto"
-          : "opacity-0 translate-y-4 pointer-events-none"
-      }`}
-    >
-      <div className="backdrop-blur-md bg-white/70 border border-black/10 shadow-sm px-4 sm:px-6 lg:px-9 py-3 rounded-full">
-        <div className="flex h-12 items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold tracking-tighter text-ink text-sm sm:text-base">erick</span>
-          </div>
-          <div className="hidden md:flex items-center gap-6">
-            {site.nav.map((item) => (
+    <>
+      <div className="fixed top-4 right-4 z-50 min-[860px]:hidden">
+        <LocaleSwitcher
+          locale={locale}
+          label={dict.switcherLabel}
+          shortLabel={dict.switcherShort}
+          variant="floating"
+        />
+      </div>
+
+      <nav
+        aria-label={dict.ariaLabel}
+        className={`fixed top-5 left-1/2 z-50 hidden w-full max-w-[min(calc(100%-1rem),56rem)] -translate-x-1/2 transition-all duration-300 min-[860px]:block ${
+          visible
+            ? "pointer-events-auto visible translate-y-0 opacity-100"
+            : "pointer-events-none invisible translate-y-4 opacity-0"
+        }`}
+      >
+        <div className="rounded-full border border-black/10 bg-white/70 px-4 py-3 shadow-sm backdrop-blur-md sm:px-6 lg:px-9">
+          <div className="flex h-12 items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
               <Link
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo(item.href);
-                }}
-                className="text-sm font-medium text-ink-soft hover:text-ink transition-colors"
+                href={`/${locale}`}
+                className="text-ink text-sm font-semibold tracking-tighter sm:text-base"
               >
-                {item.label}
+                {dict.brand}
               </Link>
-            ))}
+            </div>
+            <div className="hidden items-center gap-6 min-[860px]:flex">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={`/${locale}${item.href}`}
+                  onClick={(e) => {
+                    const id = item.href.replace("#", "");
+                    if (document.getElementById(id)) {
+                      e.preventDefault();
+                      scrollTo(id);
+                    }
+                  }}
+                  className="text-ink-soft hover:text-ink text-sm font-medium whitespace-nowrap transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <LocaleSwitcher
+                locale={locale}
+                label={dict.switcherLabel}
+                shortLabel={dict.switcherShort}
+              />
+            </div>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 }

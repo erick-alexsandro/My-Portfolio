@@ -1,9 +1,18 @@
 import { z } from "zod";
+import type { Dictionary } from "@/i18n/types";
 
-export const contactSchema = z.object({
-  name: z.string().trim().min(2, "Enter your name.").max(80),
-  email: z.string().trim().email("Enter a valid email address."),
-  message: z.string().trim().min(10, "Write at least 10 characters.").max(2000),
-});
+export function createContactSchema(
+  messages: Dictionary["contact"]["validation"],
+) {
+  return z.object({
+    name: z.string().trim().min(2, messages.nameMin).max(80, messages.nameMax),
+    email: z.string().trim().email(messages.emailInvalid),
+    message: z
+      .string()
+      .trim()
+      .min(10, messages.messageMin)
+      .max(2000, messages.messageMax),
+  });
+}
 
-export type ContactInput = z.infer<typeof contactSchema>;
+export type ContactInput = z.infer<ReturnType<typeof createContactSchema>>;

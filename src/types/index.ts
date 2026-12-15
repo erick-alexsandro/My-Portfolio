@@ -1,10 +1,8 @@
+export type ProjectSlug = "Similartists" | "PomodoroApp";
+
 export type Project = {
-  slug: string;
-  title: string;
+  slug: ProjectSlug;
   year: number;
-  category: string;
-  summary: string;
-  description: string;
   stack: string[];
   image: string;
   href?: string;
@@ -27,4 +25,5 @@ export type Education = {
   title: string;
   institution: string;
   period?: string;
+  activities?: string[];
 };
