@@ -10,7 +10,7 @@ export const projects: Project[] = [
       "A web application that helps you discover new artists similar to your favorites using the Last.fm API and Spotify API..",
     description:
       "This project was made by Erick Alexsandro with the purpose of learning more about and how to use the Last.fm API and Spotify API. It was made using Vue 3, Vue Router and Vite.",
-    stack: ["Vue 3", "Vue Router", "Vite", "Last.fm API", "Spotify API"],
+    stack: ["Vue 3", "Vue Router", "Vite", "MusicBrainz Datahost", "ListenBrainz", "Wikipedia API", "Spotify API"],
     image: "/images/similartists.gif",
     href: "https://similartists.vercel.app/",
     repo: "https://github.com/erick-alexsandro/Similartists",
