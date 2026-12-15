@@ -1,30 +1,33 @@
-import { site } from "@/data/site";
+import type { Dictionary } from "@/i18n/types";
 
-export function Education() {
+export function Education({ dict }: { dict: Dictionary["education"] }) {
   return (
-    <section id="education" className="grid bg-pill-light gap-12 px-5 py-24 md:grid-cols-2 md:px-7">
+    <section
+      id="education"
+      className="bg-pill-light grid gap-12 px-5 py-24 md:grid-cols-2 md:px-7"
+    >
       <div>
         <h2 className="text-5xl font-medium tracking-tighter md:text-7xl">
-          Education
+          {dict.heading}
         </h2>
       </div>
       <div className="space-y-12">
-        {site.education.map((edu) => (
+        {dict.items.map((edu) => (
           <article
             key={edu.title}
-            className="bg-white space-y-4 rounded-2xl p-6"
+            className="space-y-4 rounded-2xl bg-white p-6"
           >
             <div className="flex flex-wrap items-start gap-3">
               <h3 className="text-xl font-medium">{edu.title}</h3>
-              <span className="rounded-full bg-pill-light px-4 py-1 text-xs">
+              <span className="bg-pill-light rounded-full px-4 py-1 text-xs">
                 {edu.period}
               </span>
             </div>
-            <p className="text-ink-soft mt-4 text-sm">
-              {edu.institution}
-            </p>
-            <span className="rounded-full bg-pill-light px-4 py-1.5 text-sm">
-              {edu.type === "degree" ? "Bachelor's degree" : "Certification"}
+            <p className="text-ink-soft mt-4 text-sm">{edu.institution}</p>
+            <span className="bg-pill-light rounded-full px-4 py-1.5 text-sm">
+              {edu.type === "degree"
+                ? dict.degreeLabel
+                : dict.certificationLabel}
             </span>
             {edu.activities && (
               <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed">

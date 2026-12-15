@@ -1,18 +1,21 @@
-import { site } from "@/data/site";
+import type { Dictionary } from "@/i18n/types";
 
-export function Experience() {
+export function Experience({ dict }: { dict: Dictionary["experience"] }) {
   return (
-    <section id="experience" className="grid gap-12 px-5 py-24 md:grid-cols-2 md:px-7">
+    <section
+      id="experience"
+      className="grid gap-12 px-5 py-24 md:grid-cols-2 md:px-7"
+    >
       <div>
         <h2 className="text-5xl font-medium tracking-tighter md:text-7xl">
-          Experience
+          {dict.heading}
         </h2>
       </div>
       <div className="space-y-12">
-        {site.experience.map((job, i) => (
+        {dict.items.map((job, i) => (
           <article
             key={`${job.company}-${i}`}
-            className=" bg-pill-light rounded-2xl p-6"
+            className="bg-pill-light rounded-2xl p-6"
           >
             <div className="flex flex-wrap items-start gap-3">
               <h3 className="text-xl font-medium">{job.company}</h3>
