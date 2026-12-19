@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ProjectPreview from "@/components/ui/project-preview";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
 import { getProject, projects } from "@/data/projects";
@@ -65,15 +65,12 @@ export default async function ProjectPage({ params }: Props) {
         <p className="text-ink-soft mt-4">
           {copy.category}, {project.year}
         </p>
-        <div className="bg-pill-light relative mt-10 aspect-video overflow-hidden rounded-2xl">
-          <Image
-            src={project.image}
-            alt={copy.title}
-            fill
-            unoptimized
-            className="object-cover"
-          />
-        </div>
+        <ProjectPreview
+          src={project.image}
+          video={project.video}
+          alt={copy.title}
+          className="bg-pill-light mt-10 aspect-video"
+        />
         <p className="mt-10 max-w-2xl text-xl leading-relaxed">
           {copy.description}
         </p>
