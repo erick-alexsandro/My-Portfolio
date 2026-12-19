@@ -5,6 +5,7 @@ export type Project = {
   year: number;
   stack: string[];
   image: string;
+  video?: string;
   href?: string;
   repo?: string;
 };

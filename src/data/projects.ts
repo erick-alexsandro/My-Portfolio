@@ -13,6 +13,7 @@ export const projects: Project[] = [
       "Spotify API",
     ],
     image: "/images/similartists.gif",
+    video: "/images/similartists.mp4",
     href: "https://similartists.netlify.app/",
     repo: "https://github.com/erick-alexsandro/Similartists",
   },
