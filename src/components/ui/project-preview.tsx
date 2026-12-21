@@ -168,6 +168,11 @@ const ProjectPreview = forwardRef<PreviewControl, Props>(
 
     const isVideo = mode === "video";
     const isGif = mode === "gif";
+    // The original local GIF is large. Use the video's first frame until
+    // the project has a Storage cover or a local still image.
+    const hasCover =
+      !isVideo ||
+      !(src.startsWith("/images/") && src.toLowerCase().endsWith(".gif"));
 
     return (
       <div
@@ -192,12 +197,12 @@ const ProjectPreview = forwardRef<PreviewControl, Props>(
             preload="metadata"
             onError={() => setError(true)}
             className={cn(
-              "absolute inset-0 z-10 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 will-change-transform",
-              error ? "hidden" : "",
+              "absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-700 will-change-transform group-hover:scale-105",
+              error || (hasCover && !isPlaying) ? "opacity-0" : "",
             )}
           />
         )}
-        {!isVideo && (
+        {hasCover && (
           <Image
             ref={isGif ? imgRef : undefined}
             src={src}

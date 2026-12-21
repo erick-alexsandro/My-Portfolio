@@ -1,13 +1,11 @@
-import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
-import { site } from "@/data/site";
 
 export function About({
   dict,
-  locale,
+  skills,
 }: {
   dict: Dictionary["about"];
-  locale: Locale;
+  skills: string[];
 }) {
   return (
     <section
@@ -22,7 +20,7 @@ export function About({
           <p key={p}>{p}</p>
         ))}
         <ul className="flex flex-wrap gap-2 pt-4">
-          {site.skills[locale].map((s) => (
+          {skills.map((s) => (
             <li key={s} className="rounded-full bg-white px-4 py-1.5 text-sm">
               {s}
             </li>

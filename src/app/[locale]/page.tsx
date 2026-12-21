@@ -8,7 +8,13 @@ import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { isValidLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import {
+  getDictionary,
+  getLocalizedProjects,
+  getSite,
+  getSkills,
+  getSocialLinks,
+} from "@/lib/content/portfolio";
 
 export default async function HomePage({
   params,
@@ -17,18 +23,34 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-  const dict = getDictionary(locale);
+  const [dict, projects, site, skills, socialLinks] = await Promise.all([
+    getDictionary(locale),
+    getLocalizedProjects(locale),
+    getSite(),
+    getSkills(locale),
+    getSocialLinks(locale),
+  ]);
 
   return (
     <main>
-      <Navbar locale={locale} dict={dict.nav} />
-      <Hero dict={dict.hero} />
-      <Projects locale={locale} dict={dict.projects} />
-      <About dict={dict.about} locale={locale} />
+      <Navbar locale={locale} dict={dict.nav} navHrefs={site.navHrefs} />
+      <Hero
+        dict={dict.hero}
+        name={site.name}
+        wordmark={site.wordmark}
+        image={site.heroImage}
+      />
+      <Projects locale={locale} dict={dict.projects} projects={projects} />
+      <About dict={dict.about} skills={skills} />
       <Experience dict={dict.experience} />
       <Education dict={dict.education} />
-      <Contact dict={dict.contact} />
-      <Footer dict={dict.footer} locale={locale} />
+      <Contact dict={dict.contact} recipientEmail={site.email} />
+      <Footer
+        dict={dict.footer}
+        name={site.name}
+        email={site.email}
+        socialLinks={socialLinks}
+      />
     </main>
   );
 }

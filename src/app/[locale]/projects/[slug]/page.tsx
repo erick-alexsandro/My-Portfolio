@@ -3,34 +3,39 @@ import { notFound } from "next/navigation";
 import ProjectPreview from "@/components/ui/project-preview";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
-import { getProject, projects } from "@/data/projects";
 import {
   buildLocaleAlternates,
   isValidLocale,
-  locales,
   toOgLocale,
 } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import {
+  getDictionary,
+  getLocalizedProject,
+  getSite,
+} from "@/lib/content/portfolio";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
-export const dynamicParams = false;
-export const generateStaticParams = () =>
-  locales.flatMap((locale) => projects.map((p) => ({ locale, slug: p.slug })));
+// Cache each project route when it is first requested, including new slugs.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isValidLocale(locale)) return {};
-  const project = getProject(slug);
-  if (!project) return {};
-
-  const dict = getDictionary(locale);
-  const copy = dict.projects.items[project.slug];
+  const entry = await getLocalizedProject(locale, slug);
+  if (!entry) return {};
+  const { project, copy, availableLocales } = entry;
 
   return {
     title: copy.title,
     description: copy.summary,
-    alternates: buildLocaleAlternates(locale, `/projects/${project.slug}`),
+    alternates: buildLocaleAlternates(
+      locale,
+      `/projects/${project.slug}`,
+      availableLocales,
+    ),
     openGraph: {
       locale: toOgLocale(locale),
       title: copy.title,
@@ -43,15 +48,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!isValidLocale(locale)) notFound();
-  const project = getProject(slug);
-  if (!project) notFound();
-
-  const dict = getDictionary(locale);
-  const copy = dict.projects.items[project.slug];
+  const [entry, dict, site] = await Promise.all([
+    getLocalizedProject(locale, slug),
+    getDictionary(locale),
+    getSite(),
+  ]);
+  if (!entry) notFound();
+  const { project, copy } = entry;
 
   return (
     <>
-      <Navbar locale={locale} dict={dict.nav} forceVisible />
+      <Navbar
+        locale={locale}
+        dict={dict.nav}
+        navHrefs={site.navHrefs}
+        forceVisible
+      />
       <main className="mx-auto max-w-5xl px-6 pt-16 pb-16 min-[860px]:pt-28">
         <Link
           href={`/${locale}#projects`}
