@@ -3,18 +3,20 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { ButtonLink } from "@/components/ui/button";
-import { site } from "@/data/site";
 import type { Dictionary } from "@/i18n/types";
 
 type Props = {
   dict: Dictionary["hero"];
+  name: string;
+  wordmark: string;
+  image: string;
 };
 
-export function Hero({ dict }: Props) {
+export function Hero({ dict, name, wordmark, image }: Props) {
   return (
     <section className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-black px-4 pt-14 pb-6 text-white min-[860px]:pt-5 sm:px-5 sm:pb-8 md:px-7">
       <Image
-        src="/images/erick-standing-horizontal.jpeg"
+        src={image}
         alt=""
         fill
         priority
@@ -25,10 +27,10 @@ export function Hero({ dict }: Props) {
 
       <div className="relative flex flex-col">
         <h1
-          aria-label={site.name}
+          aria-label={name}
           className="text-[10vw] leading-[0.85] font-semibold tracking-tighter whitespace-nowrap lg:text-[11vw]"
         >
-          {site.wordmark}
+          {wordmark}
         </h1>
       </div>
 

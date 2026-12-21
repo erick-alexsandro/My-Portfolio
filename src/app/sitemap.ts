@@ -1,31 +1,30 @@
 import type { MetadataRoute } from "next";
-import { projects } from "@/data/projects";
-import { locales } from "@/i18n/config";
+import { locales, toHtmlLang, type Locale } from "@/i18n/config";
+import { getProjects } from "@/lib/content/portfolio";
 import { siteUrl } from "@/lib/utils";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function entries(availableLocales: readonly Locale[], suffix = "") {
+  const languages = Object.fromEntries(
+    availableLocales.map((locale) => [
+      toHtmlLang(locale),
+      `${siteUrl}/${locale}${suffix}`,
+    ]),
+  );
+  return availableLocales.map((locale) => ({
+    url: `${siteUrl}/${locale}${suffix}`,
+    alternates: { languages },
+  }));
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getProjects();
   return [
-    ...locales.map((locale) => ({
-      url: `${siteUrl}/${locale}`,
-      lastModified: new Date(),
-      alternates: {
-        languages: {
-          en: `${siteUrl}/en`,
-          "pt-BR": `${siteUrl}/pt-br`,
-        },
-      },
-    })),
-    ...locales.flatMap((locale) =>
-      projects.map((p) => ({
-        url: `${siteUrl}/${locale}/projects/${p.slug}`,
-        lastModified: new Date(),
-        alternates: {
-          languages: {
-            en: `${siteUrl}/en/projects/${p.slug}`,
-            "pt-BR": `${siteUrl}/pt-br/projects/${p.slug}`,
-          },
-        },
-      })),
+    ...entries(locales),
+    ...projects.flatMap(({ project, translations }) =>
+      entries(
+        translations.map(({ locale }) => locale),
+        `/projects/${project.slug}`,
+      ),
     ),
   ];
 }

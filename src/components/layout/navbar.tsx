@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { site } from "@/data/site";
+import type { NavHrefs } from "@/types";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -10,10 +10,16 @@ import { LocaleSwitcher } from "./locale-switcher";
 type Props = {
   locale: Locale;
   dict: Dictionary["nav"];
+  navHrefs: NavHrefs;
   forceVisible?: boolean;
 };
 
-export function Navbar({ locale, dict, forceVisible = false }: Props) {
+export function Navbar({
+  locale,
+  dict,
+  navHrefs,
+  forceVisible = false,
+}: Props) {
   const [scrolled, setScrolled] = useState(false);
   const visible = forceVisible || scrolled;
 
@@ -28,11 +34,11 @@ export function Navbar({ locale, dict, forceVisible = false }: Props) {
   }, [forceVisible]);
 
   const navItems = [
-    { label: dict.items.projects, href: site.navHrefs.projects },
-    { label: dict.items.about, href: site.navHrefs.about },
-    { label: dict.items.experience, href: site.navHrefs.experience },
-    { label: dict.items.education, href: site.navHrefs.education },
-    { label: dict.items.contact, href: site.navHrefs.contact },
+    { label: dict.items.projects, href: navHrefs.projects },
+    { label: dict.items.about, href: navHrefs.about },
+    { label: dict.items.experience, href: navHrefs.experience },
+    { label: dict.items.education, href: navHrefs.education },
+    { label: dict.items.contact, href: navHrefs.contact },
   ];
 
   const scrollTo = (id: string) => {

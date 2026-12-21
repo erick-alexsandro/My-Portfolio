@@ -3,14 +3,19 @@
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { site } from "@/data/site";
 import { createContactSchema, type ContactInput } from "@/lib/validation";
 import type { Dictionary } from "@/i18n/types";
 
 const field =
   "w-full border-b border-ink/30 bg-transparent py-3 text-lg outline-none focus:border-ink";
 
-export function Contact({ dict }: { dict: Dictionary["contact"] }) {
+export function Contact({
+  dict,
+  recipientEmail,
+}: {
+  dict: Dictionary["contact"];
+  recipientEmail: string;
+}) {
   const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
   const schema = useMemo(
     () => createContactSchema(dict.validation),
@@ -27,7 +32,7 @@ export function Contact({ dict }: { dict: Dictionary["contact"] }) {
     const { name, email, message } = values;
     const subject = `${dict.mailtoSubjectPrefix} ${name}`;
     const body = `${dict.mailtoNameLabel}: ${name}\n${dict.mailtoEmailLabel}: ${email}\n\n${dict.mailtoMessageLabel}:\n${message}`;
-    const mailtoUrl = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailtoUrl = `mailto:${recipientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.assign(mailtoUrl);
     setStatus("sent");
     reset();

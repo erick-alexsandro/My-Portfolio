@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
-import { site } from "@/data/site";
+import { NotFoundCopyProvider } from "@/components/layout/not-found-copy";
 import { siteUrl } from "@/lib/utils";
 import {
   buildLocaleAlternates,
@@ -13,7 +13,7 @@ import {
   toHtmlLang,
   toOgLocale,
 } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import { getDictionary, getSite } from "@/lib/content/portfolio";
 import "../globals.css";
 
 const sans = Inter_Tight({
@@ -33,7 +33,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isValidLocale(locale)) return {};
-  const dict = getDictionary(locale);
+  const [dict, site] = await Promise.all([getDictionary(locale), getSite()]);
 
   return {
     metadataBase: new URL(siteUrl),
@@ -65,11 +65,14 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
+  const dict = await getDictionary(locale);
 
   return (
     <html lang={toHtmlLang(locale)} className={sans.variable}>
       <body className="font-sans">
-        <SmoothScroll>{children}</SmoothScroll>
+        <NotFoundCopyProvider value={{ locale, copy: dict.notFound }}>
+          <SmoothScroll>{children}</SmoothScroll>
+        </NotFoundCopyProvider>
         <Analytics />
         <SpeedInsights />
       </body>

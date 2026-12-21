@@ -15,7 +15,11 @@ export function toOgLocale(locale: Locale): "en_US" | "pt_BR" {
   return locale === "pt-br" ? "pt_BR" : "en_US";
 }
 
-export function buildLocaleAlternates(locale: Locale, suffix = "") {
+export function buildLocaleAlternates(
+  locale: Locale,
+  suffix = "",
+  availableLocales: readonly Locale[] = locales,
+) {
   const normalized = suffix
     ? suffix.startsWith("/")
       ? suffix
@@ -24,9 +28,15 @@ export function buildLocaleAlternates(locale: Locale, suffix = "") {
   return {
     canonical: `/${locale}${normalized}`,
     languages: {
-      en: `/en${normalized}`,
-      "pt-BR": `/pt-br${normalized}`,
-      "x-default": `/en${normalized}`,
+      ...Object.fromEntries(
+        availableLocales.map((value) => [
+          toHtmlLang(value),
+          `/${value}${normalized}`,
+        ]),
+      ),
+      ...(availableLocales.includes(defaultLocale) && {
+        "x-default": `/${defaultLocale}${normalized}`,
+      }),
     },
   };
 }

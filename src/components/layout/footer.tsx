@@ -1,27 +1,30 @@
-import { site, socialsForLocale } from "@/data/site";
-import type { Locale } from "@/i18n/config";
+import type { SocialLink } from "@/types";
 import type { Dictionary } from "@/i18n/types";
 
 export function Footer({
   dict,
-  locale,
+  name,
+  email,
+  socialLinks,
 }: {
   dict: Dictionary["footer"];
-  locale: Locale;
+  name: string;
+  email: string;
+  socialLinks: SocialLink[];
 }) {
   return (
     <footer className="border-ink/10 text-ink-soft flex flex-col gap-4 border-t px-5 py-8 text-sm md:flex-row md:justify-between md:px-7">
       <p>
-        &copy; {new Date().getFullYear()} {site.name}
+        &copy; {new Date().getFullYear()} {name}
       </p>
       <nav
         aria-label={dict.socialNavAriaLabel}
         className="flex flex-wrap gap-5"
       >
-        <a href={`mailto:${site.email}`} className="hover:text-ink">
+        <a href={`mailto:${email}`} className="hover:text-ink">
           {dict.emailLabel}
         </a>
-        {socialsForLocale(locale).map((s) => (
+        {socialLinks.map((s) => (
           <a
             key={s.label}
             href={s.href}

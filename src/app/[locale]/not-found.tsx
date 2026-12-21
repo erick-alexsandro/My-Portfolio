@@ -1,28 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { defaultLocale, isValidLocale, type Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import { useContext } from "react";
+import { NotFoundCopyContext } from "@/components/layout/not-found-copy";
 
 export default function NotFound() {
-  const pathname = usePathname();
-  const segment = pathname.split("/")[1] ?? "";
-  const locale: Locale = isValidLocale(segment) ? segment : defaultLocale;
-  const dict = getDictionary(locale);
+  const content = useContext(NotFoundCopyContext);
 
   return (
     <main className="grid min-h-dvh place-items-center px-6 text-center">
       <div>
         <h1 className="text-6xl font-medium tracking-tighter">
-          {dict.notFound.title}
+          {content?.copy.title ?? "404"}
         </h1>
-        <Link
-          href={`/${locale}`}
-          className="mt-6 inline-block underline underline-offset-4"
-        >
-          {dict.notFound.backHome}
-        </Link>
+        {content && (
+          <Link
+            href={`/${content.locale}`}
+            className="mt-6 inline-block underline underline-offset-4"
+          >
+            {content.copy.backHome}
+          </Link>
+        )}
       </div>
     </main>
   );
