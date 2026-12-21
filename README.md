@@ -1,94 +1,53 @@
-# My Portfolio - Erick Alexsandro
+<div align="center">
 
-Personal portfolio site built with [Next.js](https://nextjs.org) 16, React 19, TypeScript, and Tailwind CSS 4.
+# Portfolio
 
-![My Portfolio demo](./public/images/portfolio.gif)
+My personal portfolio.<br>
+Projects, experience, and education in English and Brazilian Portuguese, managed through Supabase.
 
-## Tech stack
+Access through: <a>https://erickalexsandro.vercel.app/</a>
 
-| Layer | Tech |
-|-------|------|
-| Framework | Next.js 16.4.6 (App Router, Turbopack) |
-| UI | React 19.3.1, TypeScript 5.7.0 |
-| Styling | Tailwind CSS 4.0.0 |
-| Forms | react-hook-form 7 + zod 4 |
-| Scroll | Lenis (smooth scroll) |
-| Animation | motion (Framer Motion) |
-| Icons | lucide-react |
-| Variants | class-variance-authority, clsx, tailwind-merge |
-| Analytics | @vercel/analytics, @vercel/speed-insights |
+[![Next.js](https://img.shields.io/badge/Next.js_16-000?logo=nextdotjs&logoColor=fff)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React_19-000?logo=react&logoColor=fff)](https://react.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-000?logo=tailwindcss&logoColor=fff)](https://tailwindcss.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-000?logo=typescript&logoColor=fff)](https://www.typescriptlang.org)
+[![Supabase](https://img.shields.io/badge/Supabase-000?logo=supabase&logoColor=fff)](https://supabase.com)
 
-## Project structure
+<img src="public/images/portfolio.gif" alt="Demo of Erick Alexsandro’s portfolio" width="100%">
 
-```
-src/
-├── app/
-│   ├── layout.tsx          
-│   ├── page.tsx            
-│   ├── globals.css         
-│   ├── not-found.tsx       # 404 page
-│   ├── robots.ts           # Robots.txt
-│   ├── sitemap.ts          # Sitemap generation
-│   └── projects/[slug]/    # Dynamic project detail pages
-├── components/
-│   ├── layout/
-│   │   ├── navbar.tsx      # Navbar (desktop only, < 860px hidden)
-│   │   ├── footer.tsx      # Footer 
-│   │   └── smooth-scroll.tsx # Lenis smooth-scroll provider
-│   ├── sections/
-│   │   ├── hero.tsx        # Hero section 
-│   │   ├── projects.tsx    # Projects grid 
-│   │   ├── about.tsx       # About 
-│   │   ├── experience.tsx  # Experience cards
-│   │   ├── education.tsx   # Education cards 
-│   │   └── contact.tsx     # Contact form 
-│   └── ui/
-│       └── button.tsx      # Reusable ButtonLink 
-├── data/
-│   ├── site.ts             # Site content
-│   └── projects.ts         # Project data 
-├── lib/
-│   ├── utils.ts            
-│   └── validation.ts       
-└── types/
-    └── index.ts            # TypeScript types
-```
+</div>
 
-## Sections
+## What's inside
 
-| Section | ID | Description |
-|---------|-----|-------------|
-| Hero | `#hero` | Full-height hero with background image, animated wordmark & tagline |
-| Projects | `#projects` | Grid of project cards linking to live sites / repos |
-| About | `#about` | Bio paragraph |
-| Experience | `#experience` | Work history cards |
-| Education | `#education` |
-| Contact | `#contact` | Contact form |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Projects</b><br>
+      Project gallery with individual detail pages, tech stacks, and external links.
+    </td>
+    <td width="50%" valign="top">
+      <b>About</b><br>
+      A short biography and a list of skills.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Experience</b><br>
+      Work history with roles, dates, descriptions, and skills.
+    </td>
+     <td width="50%" valign="top">
+      <b>Education</b><br>
+      Education and certification history.
+    </td>
+  </tr>
+</table>
 
-## Getting started
+Other features:
 
-```bash
-# Install dependencies
-npm install
-
-# Run dev server
-npm run dev
-
-# Type check
-npm run typecheck
-
-# Lint
-npm run lint
-
-# Build for production
-npm run build
-
-# Format
-npm run format
-```
-
-The dev server runs on `http://localhost:3000`.
+- English and Brazilian Portuguese routes, with a language switcher, localized metadata and 404 pages, and a sitemap that follows available translations.
+- Supabase Table Editor manages site details, project records, translations, skills, and links. Next.js reads content through a server-only layer.
+- Supabase Storage serves hero images, project covers, and MP4 previews.
 
 ## License
 
-MIT
+[MIT](LICENSE)
