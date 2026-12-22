@@ -53,6 +53,7 @@ const ProjectPreview = forwardRef<PreviewControl, Props>(
     const imgRef = useRef<HTMLImageElement>(null);
 
     const [isPlaying, setIsPlaying] = useState(false);
+    const [videoPlaying, setVideoPlaying] = useState(false);
     const [error, setError] = useState(false);
     const pointerOver = useRef(false);
     const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -67,6 +68,7 @@ const ProjectPreview = forwardRef<PreviewControl, Props>(
     // (similartists.gif is 54 MB), so we do not reset it on leave.
     const stop = useCallback(() => {
       setIsPlaying(false);
+      setVideoPlaying(false);
       if (mode === "video") {
         const el = videoRef.current;
         if (el) {
@@ -196,10 +198,14 @@ const ProjectPreview = forwardRef<PreviewControl, Props>(
             playsInline
             disablePictureInPicture
             preload="metadata"
+            onPlaying={() => setVideoPlaying(true)}
+            onPause={() => setVideoPlaying(false)}
             onError={() => setError(true)}
             className={cn(
               "absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-700 will-change-transform group-hover:scale-105",
-              error || (hasCover && !isPlaying) ? "opacity-0" : "",
+              error || (hasCover && !(isPlaying && videoPlaying))
+                ? "opacity-0"
+                : "",
             )}
           />
         )}
