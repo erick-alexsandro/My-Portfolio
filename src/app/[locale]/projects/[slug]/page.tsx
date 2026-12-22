@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Markdown from "react-markdown";
 import ProjectPreview from "@/components/ui/project-preview";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
@@ -13,6 +14,7 @@ import {
   getLocalizedProject,
   getSite,
 } from "@/lib/content/portfolio";
+import styles from "./description.module.css";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -83,9 +85,11 @@ export default async function ProjectPage({ params }: Props) {
           alt={copy.title}
           className="bg-pill-light mt-10 aspect-video"
         />
-        <p className="mt-10 max-w-2xl text-xl leading-relaxed">
-          {copy.description}
-        </p>
+        <div
+          className={`${styles.description} mt-10 max-w-2xl text-xl leading-relaxed`}
+        >
+          <Markdown skipHtml>{copy.description}</Markdown>
+        </div>
         <ul className="mt-8 flex flex-wrap gap-2">
           {project.stack.map((s) => (
             <li

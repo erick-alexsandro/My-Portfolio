@@ -105,7 +105,7 @@ export function getSocialLinks(locale: Locale) {
 
 const projectSchema = z.object({
   slug: z.string(),
-  year: z.number().int(),
+  year: z.union([z.string().trim().min(1), z.number().int()]).transform(String),
   stack: z.array(z.string()),
   image: mediaPath,
   video: mediaPath.nullable(),

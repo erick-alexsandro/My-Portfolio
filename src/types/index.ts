@@ -2,7 +2,7 @@ import type { Dictionary, ProjectCopy } from "@/i18n/types";
 
 export type Project = {
   slug: string;
-  year: number;
+  year: string;
   stack: string[];
   image: string;
   video?: string;
