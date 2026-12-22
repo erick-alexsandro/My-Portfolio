@@ -25,6 +25,7 @@ function portfolioMediaUrl(
 async function readRows<Row>(
   table: string,
   query: Record<string, string>,
+  { fresh = false } = {},
 ): Promise<Row[]> {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -38,7 +39,7 @@ async function readRows<Row>(
   endpoint.search = new URLSearchParams(query).toString();
   const response = await fetch(endpoint, {
     headers: { apikey: key },
-    ...(process.env.NODE_ENV === "development"
+    ...(fresh || process.env.NODE_ENV === "development"
       ? { cache: "no-store" }
       : { next: { tags: [contentTag], revalidate: 3600 } }),
   });
@@ -122,32 +123,36 @@ const projectSchema = z.object({
   ),
 });
 
+const projectSelect =
+  "slug,year,stack,image,video,href,repo,portfolio_project_copy(locale,title,category,summary,description)";
+
+function parseProject(input: unknown) {
+  const row = projectSchema.parse(input);
+  return {
+    project: {
+      slug: row.slug,
+      year: row.year,
+      stack: row.stack,
+      image: portfolioMediaUrl(row.image, "portfolio-images"),
+      video: row.video
+        ? portfolioMediaUrl(row.video, "portfolio-videos")
+        : undefined,
+      href: row.href ?? undefined,
+      repo: row.repo ?? undefined,
+    },
+    translations: row.portfolio_project_copy.map(({ locale, ...copy }) => ({
+      locale,
+      copy,
+    })),
+  };
+}
+
 export const getProjects = cache(async () => {
   const rows = await readRows<unknown>("portfolio_projects", {
-    select:
-      "slug,year,stack,image,video,href,repo,portfolio_project_copy(locale,title,category,summary,description)",
+    select: projectSelect,
     order: "position,slug",
   });
-  return z
-    .array(projectSchema)
-    .parse(rows)
-    .map((row) => ({
-      project: {
-        slug: row.slug,
-        year: row.year,
-        stack: row.stack,
-        image: portfolioMediaUrl(row.image, "portfolio-images"),
-        video: row.video
-          ? portfolioMediaUrl(row.video, "portfolio-videos")
-          : undefined,
-        href: row.href ?? undefined,
-        repo: row.repo ?? undefined,
-      },
-      translations: row.portfolio_project_copy.map(({ locale, ...copy }) => ({
-        locale,
-        copy,
-      })),
-    }));
+  return rows.map(parseProject);
 });
 
 export async function getLocalizedProjects(locale: Locale) {
@@ -158,17 +163,28 @@ export async function getLocalizedProjects(locale: Locale) {
   });
 }
 
-export async function getLocalizedProject(locale: Locale, slug: string) {
-  const entry = (await getProjects()).find(
-    ({ project }) => project.slug === slug,
-  );
-  const translation = entry?.translations.find(
-    (item) => item.locale === locale,
-  );
-  if (!entry || !translation) return undefined;
-  return {
-    project: entry.project,
-    copy: translation.copy,
-    availableLocales: entry.translations.map((item) => item.locale),
-  };
-}
+export const getLocalizedProject = cache(
+  async (locale: Locale, slug: string) => {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(slug)) return undefined;
+
+    // Read the detail directly so a cached project list cannot lock in a missing
+    // translation, empty description, or outdated media path.
+    const [row] = await readRows<unknown>(
+      "portfolio_projects",
+      { select: projectSelect, slug: `eq.${slug}` },
+      { fresh: true },
+    );
+    if (!row) return undefined;
+
+    const entry = parseProject(row);
+    const translation = entry.translations.find(
+      (item) => item.locale === locale,
+    );
+    if (!translation) return undefined;
+    return {
+      project: entry.project,
+      copy: translation.copy,
+      availableLocales: entry.translations.map((item) => item.locale),
+    };
+  },
+);

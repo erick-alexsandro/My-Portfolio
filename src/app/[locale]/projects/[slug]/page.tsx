@@ -18,11 +18,6 @@ import styles from "./description.module.css";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
-// Cache each project route when it is first requested, including new slugs.
-export function generateStaticParams() {
-  return [];
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isValidLocale(locale)) return {};
