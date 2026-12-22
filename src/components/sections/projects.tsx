@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import ProjectPreview from "@/components/ui/project-preview";
+import VideoPlayer from "@/components/ui/video-player";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary, ProjectCopy } from "@/i18n/types";
-import type { PreviewControl } from "@/components/ui/project-preview";
+import type { VideoPlayerHandle } from "@/components/ui/video-player";
 import type { LocalizedProject, Project } from "@/types";
 
 type ProjectCardProps = {
@@ -43,7 +43,7 @@ export function Projects({
 }
 
 function ProjectCard({ locale, project: p, copy }: ProjectCardProps) {
-  const ref = useRef<PreviewControl>(null);
+  const ref = useRef<VideoPlayerHandle>(null);
 
   return (
     <li key={p.slug}>
@@ -53,7 +53,7 @@ function ProjectCard({ locale, project: p, copy }: ProjectCardProps) {
         onFocus={() => ref.current?.play()}
         onBlur={() => ref.current?.pause()}
       >
-        <ProjectPreview
+        <VideoPlayer
           ref={ref}
           src={p.image}
           video={p.video}
