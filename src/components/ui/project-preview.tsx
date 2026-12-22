@@ -194,6 +194,7 @@ const ProjectPreview = forwardRef<PreviewControl, Props>(
             src={video}
             muted
             playsInline
+            disablePictureInPicture
             preload="metadata"
             onError={() => setError(true)}
             className={cn(
