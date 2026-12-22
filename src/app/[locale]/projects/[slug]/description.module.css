@@ -1,0 +1,63 @@
+.description {
+  overflow-wrap: anywhere;
+}
+
+.description > * + * {
+  margin-block-start: 1em;
+}
+
+.description ul,
+.description ol {
+  padding-inline-start: 1.5em;
+}
+
+.description ul {
+  list-style: disc;
+}
+
+.description ol {
+  list-style: decimal;
+}
+
+.description li + li {
+  margin-block-start: 0.25em;
+}
+
+.description li > :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-block-start: 0.5em;
+}
+
+.description :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.description :is(h1, h2) {
+  font-size: 1.5em;
+}
+
+.description a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.description blockquote {
+  border-inline-start: 0.15em solid var(--color-pill-light);
+  padding-inline-start: 0.75em;
+}
+
+.description pre {
+  overflow-x: auto;
+  border-radius: 0.5em;
+  background: var(--color-pill-light);
+  padding: 0.75em;
+}
+
+.description code {
+  font-size: 0.85em;
+}
+
+.description img {
+  height: auto;
+  max-width: 100%;
+}
