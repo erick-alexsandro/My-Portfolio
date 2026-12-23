@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
-import ProjectPreview from "@/components/ui/project-preview";
+import VideoPlayer from "@/components/ui/video-player";
+import type { VideoPlayerLabels } from "@/components/ui/video-player";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
 import {
@@ -17,6 +18,27 @@ import {
 import styles from "./description.module.css";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+const playerLabels: Record<"en" | "pt-br", VideoPlayerLabels> = {
+  en: {
+    play: "Play",
+    pause: "Pause",
+    mute: "Mute",
+    unmute: "Unmute",
+    seek: "Seek",
+    enterFullscreen: "Enter fullscreen",
+    exitFullscreen: "Exit fullscreen",
+  },
+  "pt-br": {
+    play: "Reproduzir",
+    pause: "Pausar",
+    mute: "Silenciar",
+    unmute: "Ativar som",
+    seek: "Buscar no vídeo",
+    enterFullscreen: "Entrar em tela cheia",
+    exitFullscreen: "Sair da tela cheia",
+  },
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -74,11 +96,13 @@ export default async function ProjectPage({ params }: Props) {
         <p className="text-ink-soft mt-4">
           {copy.category}, {project.year}
         </p>
-        <ProjectPreview
+        <VideoPlayer
           src={project.image}
           video={project.video}
           alt={copy.title}
           className="bg-pill-light mt-10 aspect-video"
+          variant="detail"
+          labels={playerLabels[locale]}
         />
         <div
           className={`${styles.description} mt-10 max-w-2xl text-xl leading-relaxed`}
