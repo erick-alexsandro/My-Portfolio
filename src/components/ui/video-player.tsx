@@ -111,7 +111,6 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
   // Synced playback position, used only for the visual progress bar.
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [muted, setMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -393,7 +392,11 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
         }
       : {};
 
-  const videoVisible = !videoError && (hasStarted || !hasCover);
+  // Homepage previews use the project image as a thumbnail while paused and
+  // the video's first frame only when no usable cover exists. Detail pages
+  // never show the thumbnail when the project has a video.
+  const showCoverImage = !isVideo || (isPreview && hasCover);
+  const videoVisible = !videoError && (!isPreview || isPlaying || !hasCover);
   const showDetailControls =
     !isPreview && isVideo && !videoError && controlsVisible;
 
@@ -404,7 +407,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
       role={!isPreview ? "group" : undefined}
       tabIndex={!isPreview && isVideo && !videoError ? 0 : undefined}
       className={cn(
-        "group relative overflow-hidden rounded-2xl",
+        "relative overflow-hidden rounded-2xl",
+        isPreview && "group",
         !isPreview && isVideo && !videoError && "cursor-pointer",
         isFullscreen && "rounded-none bg-black",
         className,
@@ -432,10 +436,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
           preload="metadata"
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
-          onPlaying={() => {
-            setHasStarted(true);
-            setIsPlaying(true);
-          }}
+          onPlaying={() => setIsPlaying(true)}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={() => {
@@ -447,13 +448,15 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
             setIsPlaying(false);
           }}
           className={cn(
-            "absolute inset-0 z-10 h-full w-full object-cover transition-transform duration-700 will-change-transform group-hover:scale-105",
+            styles.media,
+            "absolute inset-0 z-10 h-full w-full object-cover",
+            isPreview && "will-change-transform group-hover:scale-105",
             videoVisible ? "opacity-100" : "opacity-0",
           )}
         />
       )}
 
-      {hasCover && (
+      {showCoverImage && (
         <Image
           ref={isGif ? imgRef : undefined}
           src={src}
@@ -468,8 +471,10 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
               : undefined,
           }}
           className={cn(
-            "object-cover transition-transform duration-700 group-hover:scale-105",
-            isGif && "will-change-transform",
+            styles.media,
+            "object-cover",
+            isPreview && "group-hover:scale-105",
+            isPreview && isGif && "will-change-transform",
           )}
         />
       )}
