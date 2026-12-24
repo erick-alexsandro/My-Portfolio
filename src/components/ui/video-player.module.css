@@ -1,3 +1,12 @@
+.media {
+  transition:
+    opacity 300ms ease,
+    transform 700ms ease,
+    translate 700ms ease,
+    scale 700ms ease,
+    rotate 700ms ease;
+}
+
 .seekWrap {
   position: relative;
   display: flex;

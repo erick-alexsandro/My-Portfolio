@@ -58,9 +58,11 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function LocaleLayout({
   children,
+  projectModal,
   params,
 }: {
   children: React.ReactNode;
+  projectModal: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
@@ -71,7 +73,10 @@ export default async function LocaleLayout({
     <html lang={toHtmlLang(locale)} className={sans.variable}>
       <body className="font-sans">
         <NotFoundCopyProvider value={{ locale, copy: dict.notFound }}>
-          <SmoothScroll>{children}</SmoothScroll>
+          <SmoothScroll>
+            {children}
+            {projectModal}
+          </SmoothScroll>
         </NotFoundCopyProvider>
         <Analytics />
         <SpeedInsights />

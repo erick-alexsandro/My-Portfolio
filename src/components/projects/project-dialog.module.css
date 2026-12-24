@@ -1,0 +1,99 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(56rem, calc(100% - 2rem));
+  max-width: none;
+  height: max-content;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
+}
+
+.dialog[open] {
+  animation: enter 220ms ease-out both;
+}
+
+.dialog::backdrop {
+  background: rgb(12 14 15 / 62%);
+  animation: backdrop-enter 180ms ease-out both;
+}
+
+.dialog[data-closing] {
+  animation: exit 150ms ease-in both;
+}
+
+.dialog[data-closing]::backdrop {
+  animation: backdrop-exit 150ms ease-in both;
+}
+
+.toolbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+  padding-inline: 1rem;
+  pointer-events: none;
+}
+
+.toolbar button {
+  align-self: flex-start;
+  margin-top: 1rem;
+  pointer-events: auto;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes exit {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdrop-exit {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    width: calc(100% - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    animation: none;
+  }
+}

@@ -49,6 +49,8 @@ function ProjectCard({ locale, project: p, copy }: ProjectCardProps) {
     <li key={p.slug}>
       <Link
         href={`/${locale}/projects/${p.slug}`}
+        scroll={false}
+        data-project-link
         className="group block"
         onFocus={() => ref.current?.play()}
         onBlur={() => ref.current?.pause()}
