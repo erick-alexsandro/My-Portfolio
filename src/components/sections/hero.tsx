@@ -14,7 +14,7 @@ type Props = {
 
 export function Hero({ dict, name, wordmark, image }: Props) {
   return (
-    <section className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-black px-4 pt-14 pb-6 text-white min-[860px]:pt-5 sm:px-5 sm:pb-8 md:px-7">
+    <section className="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-black px-4 pt-20 pb-6 text-white min-[860px]:pt-5 sm:px-5 sm:pb-8 md:px-7">
       <Image
         src={image}
         alt=""

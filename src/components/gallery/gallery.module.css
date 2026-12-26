@@ -1,0 +1,129 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.step {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 6rem;
+  width: var(--step-width);
+  margin-inline-start: var(--step-offset);
+  margin-block-start: var(--step-gap);
+}
+
+.imageButton {
+  position: relative;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  background: var(--color-pill-light);
+  overflow: hidden;
+}
+
+.step:focus-within,
+.step:hover {
+  z-index: 1;
+}
+
+.image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--step-max-height);
+  transition: opacity 180ms ease;
+}
+
+.imageButton:hover .image {
+  opacity: 0.88;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  background: transparent;
+  color: white;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+
+.lightbox[open] {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: lightbox-enter 180ms ease-out both;
+}
+
+.lightbox::backdrop {
+  background: rgb(12 14 15 / 86%);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: white;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline-color: white;
+}
+
+.lightboxImage {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 5.5rem);
+  object-fit: contain;
+  align-self: center;
+}
+
+@keyframes lightbox-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .step {
+    width: var(--mobile-width);
+    margin-inline-start: var(--mobile-offset);
+    margin-block-start: calc(var(--step-gap) * 0.6);
+  }
+
+  .image {
+    max-height: var(--mobile-max-height);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open] {
+    animation: none;
+  }
+
+  .image {
+    transition: none;
+  }
+}

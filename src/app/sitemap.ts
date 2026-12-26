@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = await getProjects();
   return [
     ...entries(locales),
+    ...entries(locales, "/gallery"),
     ...projects.flatMap(({ project, translations }) =>
       entries(
         translations.map(({ locale }) => locale),
