@@ -44,7 +44,11 @@ export default async function HomePage({
       <About dict={dict.about} skills={skills} />
       <Experience dict={dict.experience} />
       <Education dict={dict.education} />
-      <Contact dict={dict.contact} recipientEmail={site.email} />
+      <Contact
+        dict={dict.contact}
+        recipientEmail={site.email}
+        locale={locale}
+      />
       <Footer
         dict={dict.footer}
         name={site.name}

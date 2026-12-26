@@ -59,10 +59,14 @@ export const dictionarySchema = z.object({
     nameLabel: text,
     emailLabel: text,
     messageLabel: text,
-    submitLabel: text,
-    submittingLabel: text,
-    sentMessage: text,
-    errorMessage: text,
+    mailtoHandoff: z
+      .object({
+        submitLabel: text,
+        submittingLabel: text,
+        openingMessage: text,
+        errorMessage: text,
+      })
+      .optional(),
     mailtoSubjectPrefix: text,
     mailtoNameLabel: text,
     mailtoEmailLabel: text,
