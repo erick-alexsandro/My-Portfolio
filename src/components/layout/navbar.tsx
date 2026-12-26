@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { NavHrefs } from "@/types";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
@@ -23,6 +24,9 @@ export function Navbar({
 }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const visible = forceVisible || scrolled;
+  const galleryHref = `/${locale}/gallery`;
+  const inGallery = usePathname() === galleryHref;
+  const galleryLabel = locale === "pt-br" ? "Galeria" : "Gallery";
 
   useEffect(() => {
     if (forceVisible) return;
@@ -59,16 +63,53 @@ export function Navbar({
     }
   };
 
+  const brand = (
+    <Link href={`/${locale}`} className="inline-flex shrink-0 items-center">
+      <Image
+        src="/icon.png"
+        alt={dict.brand}
+        width={44}
+        height={44}
+        unoptimized
+        className="size-9 object-contain min-[860px]:size-11"
+      />
+    </Link>
+  );
+
+  const galleryLink = (
+    <Link
+      href={galleryHref}
+      aria-current={inGallery ? "page" : undefined}
+      className={`hover:text-ink text-sm font-medium whitespace-nowrap transition-colors ${inGallery ? "text-ink underline underline-offset-4" : "text-ink-soft"}`}
+    >
+      {galleryLabel}
+    </Link>
+  );
+
   return (
     <>
-      <div className="fixed top-4 right-4 z-50 min-[860px]:hidden">
-        <LocaleSwitcher
-          locale={locale}
-          label={dict.switcherLabel}
-          shortLabel={dict.switcherShort}
-          variant="floating"
-        />
-      </div>
+      <nav
+        aria-label={dict.ariaLabel}
+        className="fixed top-3 right-3 left-3 z-50 min-[860px]:hidden"
+      >
+        <div className="flex items-center justify-between gap-3 rounded-full border border-black/10 bg-white/90 px-4 py-2 shadow-sm backdrop-blur-md">
+          {brand}
+          <div className="flex items-center gap-4">
+            <Link
+              href={`/${locale}${navHrefs.projects}`}
+              className="text-ink-soft hover:text-ink text-sm font-medium"
+            >
+              {dict.items.projects}
+            </Link>
+            {galleryLink}
+            <LocaleSwitcher
+              locale={locale}
+              label={dict.switcherLabel}
+              shortLabel={dict.switcherShort}
+            />
+          </div>
+        </div>
+      </nav>
 
       <nav
         aria-label={dict.ariaLabel}
@@ -80,21 +121,7 @@ export function Navbar({
       >
         <div className="rounded-full border border-black/10 bg-white/70 px-4 py-3 shadow-sm backdrop-blur-md sm:px-6 lg:px-9">
           <div className="flex h-12 items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/${locale}`}
-                className="inline-flex items-center"
-              >
-                <Image
-                  src="/icon.png"
-                  alt={dict.brand}
-                  width={44}
-                  height={44}
-                  unoptimized
-                  className="size-11 object-contain"
-                />
-              </Link>
-            </div>
+            {brand}
             <div className="hidden items-center gap-6 min-[860px]:flex">
               {navItems.map((item) => (
                 <Link
@@ -112,6 +139,7 @@ export function Navbar({
                   {item.label}
                 </Link>
               ))}
+              {galleryLink}
               <LocaleSwitcher
                 locale={locale}
                 label={dict.switcherLabel}
