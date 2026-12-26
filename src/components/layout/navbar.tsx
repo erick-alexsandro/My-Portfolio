@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { NavHrefs } from "@/types";
 import type { Locale } from "@/i18n/config";
@@ -82,9 +83,16 @@ export function Navbar({
             <div className="flex items-center gap-2">
               <Link
                 href={`/${locale}`}
-                className="text-ink text-sm font-semibold tracking-tighter sm:text-base"
+                className="inline-flex items-center"
               >
-                {dict.brand}
+                <Image
+                  src="/icon.png"
+                  alt={dict.brand}
+                  width={44}
+                  height={44}
+                  unoptimized
+                  className="size-11 object-contain"
+                />
               </Link>
             </div>
             <div className="hidden items-center gap-6 min-[860px]:flex">

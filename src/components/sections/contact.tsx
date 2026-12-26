@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createContactSchema, type ContactInput } from "@/lib/validation";
+import { contactHandoffLabels, launchEmailDraft } from "@/lib/email-draft";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
 const field =
@@ -12,11 +14,14 @@ const field =
 export function Contact({
   dict,
   recipientEmail,
+  locale,
 }: {
   dict: Dictionary["contact"];
   recipientEmail: string;
+  locale: Locale;
 }) {
-  const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "opening" | "error">("idle");
+  const labels = contactHandoffLabels(locale, dict);
   const schema = useMemo(
     () => createContactSchema(dict.validation),
     [dict.validation],
@@ -24,18 +29,16 @@ export function Contact({
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({ resolver: zodResolver(schema) });
 
   function onSubmit(values: ContactInput) {
-    const { name, email, message } = values;
-    const subject = `${dict.mailtoSubjectPrefix} ${name}`;
-    const body = `${dict.mailtoNameLabel}: ${name}\n${dict.mailtoEmailLabel}: ${email}\n\n${dict.mailtoMessageLabel}:\n${message}`;
-    const mailtoUrl = `mailto:${recipientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.assign(mailtoUrl);
-    setStatus("sent");
-    reset();
+    try {
+      launchEmailDraft(recipientEmail, dict, values);
+      setStatus("opening");
+    } catch {
+      setStatus("error");
+    }
   }
 
   return (
@@ -45,6 +48,7 @@ export function Contact({
       </h2>
       <form
         onSubmit={handleSubmit(onSubmit)}
+        onChange={() => setStatus("idle")}
         noValidate
         className="mt-12 max-w-xl space-y-6"
       >
@@ -84,11 +88,11 @@ export function Contact({
           disabled={isSubmitting}
           className="bg-pill rounded-full px-6 py-3 text-sm font-medium text-white hover:bg-black disabled:opacity-50"
         >
-          {isSubmitting ? dict.submittingLabel : dict.submitLabel}
+          {isSubmitting ? labels.submittingLabel : labels.submitLabel}
         </button>
-        <p aria-live="polite" className="text-sm">
-          {status === "sent" && dict.sentMessage}
-          {status === "error" && dict.errorMessage}
+        <p role="status" className="text-sm">
+          {status === "opening" && labels.openingMessage}
+          {status === "error" && labels.errorMessage}
         </p>
       </form>
     </section>

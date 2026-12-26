@@ -11,6 +11,17 @@ const mediaPath = z
   .string()
   .regex(/^(?:\/images\/)?(?:[a-z0-9][a-z0-9._-]*\/)*[a-z0-9][a-z0-9._-]*$/i);
 
+const externalLink = z
+  .string()
+  .trim()
+  .regex(/^https?:\/\//i, "Expected an absolute HTTP(S) URL")
+  .pipe(z.url({ protocol: /^https?$/ }));
+
+const socialLinkSchema = z.object({
+  label: z.string(),
+  href: externalLink,
+});
+
 function portfolioMediaUrl(
   path: string,
   bucket: "portfolio-images" | "portfolio-videos",
@@ -96,12 +107,13 @@ export async function getSkills(locale: Locale) {
   return row?.skills ?? [];
 }
 
-export function getSocialLinks(locale: Locale) {
-  return readRows<SocialLink>("portfolio_social_links", {
+export async function getSocialLinks(locale: Locale): Promise<SocialLink[]> {
+  const rows = await readRows<unknown>("portfolio_social_links", {
     select: "label,href",
     or: `(locale.is.null,locale.eq.${locale})`,
     order: "position,id",
   });
+  return z.array(socialLinkSchema).parse(rows);
 }
 
 const projectSchema = z.object({
@@ -110,8 +122,8 @@ const projectSchema = z.object({
   stack: z.array(z.string()),
   image: mediaPath,
   video: mediaPath.nullable(),
-  href: z.string().nullable(),
-  repo: z.string().nullable(),
+  href: externalLink.nullable(),
+  repo: externalLink.nullable(),
   portfolio_project_copy: z.array(
     z.object({
       locale: z.enum(locales),
