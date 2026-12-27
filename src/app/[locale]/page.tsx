@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
+import { BookSection } from "@/components/sections/book-section";
 import { About } from "@/components/sections/about";
 import { Experience } from "@/components/sections/experience";
 import { Education } from "@/components/sections/education";
@@ -10,6 +11,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { isValidLocale } from "@/i18n/config";
 import {
   getDictionary,
+  getBookCoverUrl,
   getLocalizedProjects,
   getSite,
   getSkills,
@@ -44,6 +46,13 @@ export default async function HomePage({
       <About dict={dict.about} skills={skills} />
       <Experience dict={dict.experience} />
       <Education dict={dict.education} />
+      {dict.book && (
+        <BookSection
+          locale={locale}
+          title={dict.book.title}
+          cover={getBookCoverUrl(dict.book.cover)}
+        />
+      )}
       <Contact
         dict={dict.contact}
         recipientEmail={site.email}
