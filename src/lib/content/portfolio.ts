@@ -99,6 +99,13 @@ export const getDictionary = cache(async (locale: Locale) => {
   );
 });
 
+export function getBookCoverUrl(path: string) {
+  return new URL(
+    `/storage/v1/object/public/books/${path.split("/").map(encodeURIComponent).join("/")}`,
+    process.env.SUPABASE_URL,
+  ).href;
+}
+
 export async function getSkills(locale: Locale) {
   const [row] = await readRows<{ skills: string[] }>("portfolio_skills", {
     select: "skills",

@@ -10,6 +10,17 @@ export const navKeys = z.enum([
   "contact",
 ]);
 
+const bookCoverPath = z
+  .string()
+  .min(1)
+  .refine(
+    (path) =>
+      !/[\\\u0000-\u001f\u007f]/.test(path) &&
+      path
+        .split("/")
+        .every((part) => part !== "" && part !== "." && part !== ".."),
+  );
+
 export const dictionarySchema = z.object({
   meta: z.object({ role: text, description: text }),
   nav: z.object({
@@ -26,6 +37,12 @@ export const dictionarySchema = z.object({
     repoAriaLabel: text,
     liveAriaLabel: text,
   }),
+  book: z
+    .object({
+      title: z.string().trim().min(1),
+      cover: bookCoverPath,
+    })
+    .optional(),
   about: z.object({ heading: text, paragraphs: textList }),
   experience: z.object({
     heading: text,
