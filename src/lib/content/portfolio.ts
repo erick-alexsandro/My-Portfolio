@@ -120,7 +120,13 @@ export async function getSocialLinks(locale: Locale): Promise<SocialLink[]> {
     or: `(locale.is.null,locale.eq.${locale})`,
     order: "position,id",
   });
-  return z.array(socialLinkSchema).parse(rows);
+  // The localized résumé is served by the dedicated PDF route. Preserve legacy
+  // dashboard records while omitting their duplicate Drive links from the footer.
+  const legacyResumeLabels = new Set(["resume", "résumé", "currículo"]);
+  return z
+    .array(socialLinkSchema)
+    .parse(rows)
+    .filter((link) => !legacyResumeLabels.has(link.label.trim().toLowerCase()));
 }
 
 const projectSchema = z.object({
