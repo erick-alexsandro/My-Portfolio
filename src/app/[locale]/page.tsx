@@ -59,6 +59,7 @@ export default async function HomePage({
         locale={locale}
       />
       <Footer
+        locale={locale}
         dict={dict.footer}
         name={site.name}
         email={site.email}
