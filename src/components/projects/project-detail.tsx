@@ -69,6 +69,7 @@ export function ProjectDetail({
   return (
     <article>
       <VideoPlayer
+        key={project.slug}
         src={project.image}
         video={project.video}
         alt={copy.title}
