@@ -55,7 +55,7 @@ type Props = {
   className?: string;
   /**
    * "preview" is hover-driven and shows only non-interactive playback chrome.
-   * "detail" is user-controlled with play/pause, mute, seek, and fullscreen.
+   * "detail" starts muted when visible, with play/pause, mute, seek, and fullscreen.
    */
   variant?: "preview" | "detail";
   /**
@@ -119,7 +119,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
   // "Engaged" tracks pointer/focus/touch intent; "visible" tracks viewport.
   // They are separate so an offscreen or hidden-tab pause never clears intent.
   const engagedRef = useRef(false);
-  const visibleRef = useRef(true);
+  const visibleRef = useRef(variant === "preview");
+  const detailAutoplaySource = useRef<string | undefined>(undefined);
   const reducedMotion = usePrefersReducedMotion();
 
   const isPreview = variant === "preview";
@@ -228,17 +229,35 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
     }
   }, [isPreview, mode, reducedMotion, videoError]);
 
+  const startDetailAutoplay = useCallback(() => {
+    if (
+      isPreview ||
+      !video ||
+      videoError ||
+      reducedMotion ||
+      !visibleRef.current ||
+      document.hidden ||
+      detailAutoplaySource.current === video
+    )
+      return;
+    detailAutoplaySource.current = video;
+    if (videoRef.current) videoRef.current.muted = true;
+    setMuted(true);
+    startPlayback();
+  }, [isPreview, reducedMotion, startPlayback, video, videoError]);
+
   const togglePlay = useCallback(() => {
     if (mode !== "video" || videoError) return;
     const el = videoRef.current;
     if (!el) return;
+    if (!isPreview) detailAutoplaySource.current = video;
 
     if (el.paused || el.ended) {
       startPlayback();
     } else {
       pausePlayback();
     }
-  }, [mode, pausePlayback, startPlayback, videoError]);
+  }, [isPreview, mode, pausePlayback, startPlayback, video, videoError]);
 
   const handleFocusIntent = useCallback(() => {
     engagedRef.current = true;
@@ -292,8 +311,8 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
     pausePlayback();
   }, [isPreview, pausePlayback]);
 
-  // Pause when the preview leaves the viewport. Only the hover-driven preview
-  // resumes automatically when it comes back and intent is still active.
+  // Pause offscreen. A detail gets one autoplay attempt on first visibility;
+  // previews resume when they return with active hover or focus intent.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -306,12 +325,14 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
         pausePlayback();
       } else if (isPreview && engagedRef.current) {
         startPlayback();
+      } else if (!isPreview) {
+        startDetailAutoplay();
       }
     });
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [isPreview, pausePlayback, startPlayback]);
+  }, [isPreview, pausePlayback, startDetailAutoplay, startPlayback]);
 
   // Pause in background tabs; previews resume on return if still engaged.
   useEffect(() => {
@@ -320,13 +341,15 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(function VideoPlayer(
         pausePlayback();
       } else if (isPreview && engagedRef.current) {
         startPlayback();
+      } else if (!isPreview) {
+        startDetailAutoplay();
       }
     };
 
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () =>
       document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [isPreview, pausePlayback, startPlayback]);
+  }, [isPreview, pausePlayback, startDetailAutoplay, startPlayback]);
 
   useEffect(() => {
     const onChange = () => {
