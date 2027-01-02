@@ -2,6 +2,7 @@ import type { SocialLink } from "@/types";
 import type { Dictionary } from "@/i18n/types";
 import type { Locale } from "@/i18n/config";
 import { getResumeLink } from "@/lib/content/resume";
+import { CurrentYear } from "./current-year";
 
 export function Footer({
   dict,
@@ -20,7 +21,7 @@ export function Footer({
   return (
     <footer className="border-ink/10 text-ink-soft flex flex-col gap-4 border-t px-5 py-8 text-sm md:flex-row md:justify-between md:px-7">
       <p>
-        &copy; {new Date().getFullYear()} {name}
+        &copy; <CurrentYear initialYear={new Date().getFullYear()} /> {name}
       </p>
       <nav
         aria-label={dict.socialNavAriaLabel}
